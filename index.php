@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($values['email'] === '') {
         $errors['email'] = 'กรุณากรอกอีเมล';
     } elseif (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
-        $errors['email'] = 'รูปแบบอีเมลไม่ถูกต้อง';
+        $errors['email'] = 'รูปแบบอีเมลไม่ถูกต้อง เช่น Mungdown@example.com';
     }
 
     // 4. ตรวจสอบหลักสูตร: Allowlist เท่านั้น
@@ -116,6 +116,18 @@ function e(string $str): string
             color: #1f2937;
             margin: 0;
             padding: 24px;
+        }
+        .ai-badge-box {
+            max-width: 640px;
+            margin: 0 auto 12px auto;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.8125rem;
+            color: #6b7280;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
         }
         .container {
             max-width: 640px;
@@ -218,6 +230,7 @@ function e(string $str): string
     </style>
 </head>
 <body>
+<div class="ai-badge-box">ใช้ AI Gemini ในการพัฒนา</div>
 <div class="container">
     <h1>ลงทะเบียนเข้าร่วมกิจกรรมอบรม</h1>
 
@@ -247,7 +260,7 @@ function e(string $str): string
                 id="full_name"
                 name="full_name"
                 value="<?= e($values['full_name']) ?>"
-                placeholder="เช่น สมชาย ใจดี"
+                placeholder="เช่น เตวิช แสนโบราณ"
             >
             <?php if ($errors['full_name'] !== ''): ?>
                 <div class="error-text"><?= e($errors['full_name']) ?></div>
@@ -261,7 +274,7 @@ function e(string $str): string
                 id="email"
                 name="email"
                 value="<?= e($values['email']) ?>"
-                placeholder="เช่น somchai@example.com"
+                placeholder="เช่น Tevit@example.com"
             >
             <?php if ($errors['email'] !== ''): ?>
                 <div class="error-text"><?= e($errors['email']) ?></div>
