@@ -47,19 +47,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['applicant_id'] = 'รหัสผู้สมัครต้องขึ้นต้นด้วย TR ตามด้วยตัวเลข 3 หลัก เช่น TR001';
     }
 
-    // 2. ตรวจสอบชื่อ-นามสกุล: ไม่ว่าง และไม่เกิน 100 จุดรหัส Unicode
+    // 2. ตรวจสอบชื่อ-นามสกุล: ไม่ว่าง ไม่เกิน 100 จุดรหัส Unicode และไม่มีตัวเลขหรือสัญลักษณ์พิเศษ
     $nameLength = mb_strlen($values['full_name'], 'UTF-8');
     if ($values['full_name'] === '') {
         $errors['full_name'] = 'กรุณากรอกชื่อ-นามสกุล';
     } elseif ($nameLength > 100) {
         $errors['full_name'] = 'ชื่อ-นามสกุลต้องมีความยาวไม่เกิน 100 ตัวอักษร';
+    } elseif (!preg_match('/^[\p{L}\p{M}\s.\'-]+$/u', $values['full_name'])) {
+        $errors['full_name'] = 'ชื่อ-นามสกุลต้องประกอบด้วยตัวอักษรเท่านั้น ห้ามมีตัวเลขหรือสัญลักษณ์พิเศษ';
     }
 
     // 3. ตรวจสอบอีเมล: ไม่ว่างและมีรูปแบบถูกต้อง
     if ($values['email'] === '') {
         $errors['email'] = 'กรุณากรอกอีเมล';
     } elseif (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
-        $errors['email'] = 'รูปแบบอีเมลไม่ถูกต้อง';
+        $errors['email'] = 'รูปแบบอีเมลไม่ถูกต้อง เช่น Mungdow@example.com';
     }
 
     // 4. ตรวจสอบหลักสูตร: Allowlist เท่านั้น
@@ -195,6 +197,7 @@ function e(string $str): string
         .btn-group {
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
         }
         .btn-fill-test {
             background-color: #e0f2fe;
@@ -210,6 +213,20 @@ function e(string $str): string
         .btn-fill-test:hover {
             background-color: #bae6fd;
         }
+        .btn-fill-invalid {
+            background-color: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-fill-invalid:hover {
+            background-color: #ffe4e6;
+        }
         .btn-submit {
             background-color: #0284c7;
             color: #ffffff;
@@ -219,7 +236,8 @@ function e(string $str): string
             font-weight: 600;
             border-radius: 8px;
             cursor: pointer;
-            width: 100%;
+            flex: 1;
+            min-width: 140px;
         }
         .btn-submit:hover {
             background-color: #0369a1;
@@ -255,6 +273,23 @@ function e(string $str): string
             font-size: 1.25rem;
             font-weight: 700;
             color: #0284c7;
+        }
+        .credit-wrapper {
+            max-width: 640px;
+            margin: 12px auto 0 auto;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .credit-box {
+            background: #ffffff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.8125rem;
+            color: #0369a1;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.06);
+            line-height: 1.5;
+            text-align: right;
         }
     </style>
 </head>
@@ -344,6 +379,7 @@ function e(string $str): string
 
         <div class="btn-group">
             <button type="button" class="btn-fill-test" onclick="fillTestData()">กรอกข้อมูลทดสอบ</button>
+            <button type="button" class="btn-fill-invalid" onclick="fillRandomInvalidData()">สุ่มข้อมูลผิด</button>
             <button type="submit" class="btn-submit">ลงทะเบียน</button>
         </div>
     </form>
@@ -381,13 +417,76 @@ function e(string $str): string
     <?php endif; ?>
 </div>
 
+<div class="credit-wrapper">
+    <div class="credit-box">
+        <div>ผู้พัฒนา: เตวิช แสนโบราณ</div>
+        <div>รหัส: 68040233117</div>
+    </div>
+</div>
+
 <script>
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
 function fillTestData() {
     document.getElementById('applicant_id').value = 'TR001';
     document.getElementById('full_name').value = 'เตวิช แสนโบราณ';
     document.getElementById('email').value = 'tevit@example.com';
     document.getElementById('course').value = 'Web Development';
     document.getElementById('days').value = '2';
+}
+
+function fillRandomInvalidData() {
+    const fields = ['applicant_id', 'full_name', 'email', 'course', 'days'];
+
+    // สุ่มจำนวนช่องที่จะให้ผิด (1 ถึง 4 ช่อง เพื่อไม่ให้ผิดครบทุกช่องเสมอไป)
+    const invalidCount = Math.floor(Math.random() * 4) + 1;
+    const invalidFields = new Set(shuffleArray(fields).slice(0, invalidCount));
+
+    const validData = {
+        applicant_id: 'TR' + String(Math.floor(Math.random() * 900) + 100),
+        full_name: pickRandom(['เตวิช แสนโบราณ', 'สมชาย ใจดี', 'อนงค์ รักเรียน']),
+        email: pickRandom(['tevit@example.com', 'student01@udru.ac.th', 'tester@mail.com']),
+        course: pickRandom(['Web Development', 'Data Analytics', 'Artificial Intelligence', 'Cybersecurity']),
+        days: String(Math.floor(Math.random() * 3) + 1)
+    };
+
+    const invalidData = {
+        applicant_id: pickRandom(['tr001', 'TR12', 'TR1234', 'ABC001', 'TR-01', '']),
+        full_name: pickRandom(['', 'เตวิช 123 @#', 'ทดสอบชื่อ$%^&*', 'ก'.repeat(105)]),
+        email: pickRandom(['tevit', 'tevit@', '@example.com', 'tevit@@example..com', 'not an email', '']),
+        course: pickRandom(['', 'Mobile App', 'Network Security', 'Unknown Course']),
+        days: pickRandom(['0', '4', '-1', '1.5', 'abc', ''])
+    };
+
+    const finalApplicantId = invalidFields.has('applicant_id') ? invalidData.applicant_id : validData.applicant_id;
+    const finalFullName    = invalidFields.has('full_name')    ? invalidData.full_name    : validData.full_name;
+    const finalEmail       = invalidFields.has('email')       ? invalidData.email       : validData.email;
+    const finalCourse      = invalidFields.has('course')      ? invalidData.course      : validData.course;
+    const finalDays        = invalidFields.has('days')        ? invalidData.days        : validData.days;
+
+    document.getElementById('applicant_id').value = finalApplicantId;
+    document.getElementById('full_name').value    = finalFullName;
+    document.getElementById('email').value       = finalEmail;
+
+    const courseSelect = document.getElementById('course');
+    if (Array.from(courseSelect.options).some(opt => opt.value === finalCourse)) {
+        courseSelect.value = finalCourse;
+    } else {
+        courseSelect.value = '';
+    }
+
+    document.getElementById('days').value = finalDays;
 }
 </script>
 </body>
