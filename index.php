@@ -120,6 +120,10 @@ function e(string $str): string
             margin: 0;
             padding: 24px;
         }
+        .page-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
         .ai-badge-box {
             max-width: 640px;
             margin: 0 auto 12px auto;
@@ -132,9 +136,25 @@ function e(string $str): string
             text-align: center;
             box-shadow: 0 2px 6px rgba(2, 132, 199, 0.06);
         }
-        .container {
+        .main-layout {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .left-column {
+            flex: 1 1 560px;
             max-width: 640px;
-            margin: 0 auto;
+            width: 100%;
+        }
+        .right-column {
+            flex: 0 1 420px;
+            max-width: 440px;
+            width: 100%;
+        }
+        .container {
+            width: 100%;
             background: #ffffff;
             border: 1px solid #bae6fd;
             border-radius: 12px;
@@ -243,40 +263,43 @@ function e(string $str): string
             background-color: #0369a1;
         }
         .result-card {
-            margin-top: 24px;
-            background-color: #f0f9ff;
+            width: 100%;
+            background-color: #ffffff;
             border: 1px solid #7dd3fc;
-            border-radius: 10px;
-            padding: 20px;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(3, 105, 161, 0.08);
         }
         .result-title {
             color: #0369a1;
-            font-size: 1.15rem;
+            font-size: 1.2rem;
             font-weight: 700;
             margin-top: 0;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #bae6fd;
+            padding-bottom: 10px;
         }
         .result-table {
             width: 100%;
             border-collapse: collapse;
         }
         .result-table td {
-            padding: 8px 4px;
-            border-bottom: 1px solid #bae6fd;
+            padding: 9px 4px;
+            border-bottom: 1px solid #e0f2fe;
+            vertical-align: top;
         }
         .result-table td:first-child {
             font-weight: 600;
             color: #0c4a6e;
-            width: 40%;
+            width: 42%;
         }
         .total-fee {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 700;
             color: #0284c7;
         }
         .credit-wrapper {
-            max-width: 640px;
-            margin: 12px auto 0 auto;
+            margin-top: 12px;
             display: flex;
             justify-content: flex-end;
         }
@@ -291,136 +314,265 @@ function e(string $str): string
             line-height: 1.5;
             text-align: right;
         }
+
+        /* Modal Popup ตรวจสอบข้อมูลก่อนยืนยัน */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.show {
+            display: flex;
+        }
+        .modal-card {
+            width: 100%;
+            max-width: 480px;
+            background: #ffffff;
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+        }
+        .modal-title {
+            margin: 0 0 8px 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0c4a6e;
+        }
+        .modal-desc {
+            margin: 0 0 16px 0;
+            font-size: 0.92rem;
+            color: #475569;
+        }
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .modal-table td {
+            padding: 8px 4px;
+            border-bottom: 1px solid #e0f2fe;
+            font-size: 0.95rem;
+        }
+        .modal-table td:first-child {
+            font-weight: 600;
+            color: #0369a1;
+            width: 40%;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .btn-cancel {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-cancel:hover {
+            background-color: #e2e8f0;
+        }
+        .btn-confirm {
+            background-color: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-confirm:hover {
+            background-color: #0369a1;
+        }
     </style>
 </head>
 <body>
-<div class="ai-badge-box">ใช้ AI Gemini ในการพัฒนา</div>
-<div class="container">
-    <h1>ลงทะเบียนเข้าร่วมกิจกรรมอบรม</h1>
+<div class="page-shell">
+    <div class="ai-badge-box">ใช้ AI Gemini ในการพัฒนา</div>
 
-    <?php if ($isSubmitted && !$isValid): ?>
-        <div class="alert-error">กรุณาแก้ไขข้อมูลที่ไม่ถูกต้อง</div>
-    <?php endif; ?>
+    <div class="main-layout">
+        <div class="left-column">
+            <div class="container">
+                <h1>ลงทะเบียนเข้าร่วมกิจกรรมอบรม</h1>
 
-    <form method="POST" action="" novalidate>
-        <div class="form-group">
-            <label for="applicant_id">รหัสผู้สมัคร</label>
-            <input
-                type="text"
-                id="applicant_id"
-                name="applicant_id"
-                value="<?= e($values['applicant_id']) ?>"
-                placeholder="เช่น TR001"
-            >
-            <?php if ($errors['applicant_id'] !== ''): ?>
-                <div class="error-text"><?= e($errors['applicant_id']) ?></div>
-            <?php endif; ?>
+                <?php if ($isSubmitted && !$isValid): ?>
+                    <div class="alert-error">กรุณาแก้ไขข้อมูลที่ไม่ถูกต้อง</div>
+                <?php endif; ?>
+
+                <form id="registrationForm" method="POST" action="" novalidate>
+                    <div class="form-group">
+                        <label for="applicant_id">รหัสผู้สมัคร</label>
+                        <input
+                            type="text"
+                            id="applicant_id"
+                            name="applicant_id"
+                            value="<?= e($values['applicant_id']) ?>"
+                            placeholder="เช่น TR001"
+                        >
+                        <?php if ($errors['applicant_id'] !== ''): ?>
+                            <div class="error-text"><?= e($errors['applicant_id']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="full_name">ชื่อ-นามสกุล</label>
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            value="<?= e($values['full_name']) ?>"
+                            placeholder="เช่น เตวิช แสนโบราณ"
+                        >
+                        <?php if ($errors['full_name'] !== ''): ?>
+                            <div class="error-text"><?= e($errors['full_name']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">อีเมล</label>
+                        <input
+                            type="text"
+                            id="email"
+                            name="email"
+                            value="<?= e($values['email']) ?>"
+                            placeholder="เช่น Tevit@example.com"
+                        >
+                        <?php if ($errors['email'] !== ''): ?>
+                            <div class="error-text"><?= e($errors['email']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course">หลักสูตรอบรม</label>
+                        <select id="course" name="course">
+                            <option value="">-- เลือกหลักสูตร --</option>
+                            <?php foreach ($courses as $courseName => $rate): ?>
+                                <option
+                                    value="<?= e($courseName) ?>"
+                                    data-rate="<?= (int)$rate ?>"
+                                    <?= ($values['course'] === $courseName) ? 'selected' : '' ?>
+                                >
+                                    <?= e($courseName) ?> (<?= number_format($rate) ?> บาท/วัน)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php if ($errors['course'] !== ''): ?>
+                            <div class="error-text"><?= e($errors['course']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="days">จำนวนวันที่อบรม</label>
+                        <input
+                            type="number"
+                            id="days"
+                            name="days"
+                            value="<?= e($values['days']) ?>"
+                            placeholder="1 - 3"
+                        >
+                        <?php if ($errors['days'] !== ''): ?>
+                            <div class="error-text"><?= e($errors['days']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn-fill-test" onclick="fillTestData()">กรอกข้อมูลทดสอบ</button>
+                        <button type="button" class="btn-fill-invalid" onclick="fillRandomInvalidData()">สุ่มข้อมูลผิด</button>
+                        <button type="button" class="btn-submit" onclick="openConfirmModal()">ลงทะเบียน</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="credit-wrapper">
+                <div class="credit-box">
+                    <div>ผู้พัฒนา: เตวิช แสนโบราณ</div>
+                    <div>รหัส: 68040233117</div>
+                </div>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label for="full_name">ชื่อ-นามสกุล</label>
-            <input
-                type="text"
-                id="full_name"
-                name="full_name"
-                value="<?= e($values['full_name']) ?>"
-                placeholder="เช่น เตวิช แสนโบราณ"
-            >
-            <?php if ($errors['full_name'] !== ''): ?>
-                <div class="error-text"><?= e($errors['full_name']) ?></div>
-            <?php endif; ?>
-        </div>
-
-        <div class="form-group">
-            <label for="email">อีเมล</label>
-            <input
-                type="text"
-                id="email"
-                name="email"
-                value="<?= e($values['email']) ?>"
-                placeholder="เช่น Tevit@example.com"
-            >
-            <?php if ($errors['email'] !== ''): ?>
-                <div class="error-text"><?= e($errors['email']) ?></div>
-            <?php endif; ?>
-        </div>
-
-        <div class="form-group">
-            <label for="course">หลักสูตรอบรม</label>
-            <select id="course" name="course">
-                <option value="">-- เลือกหลักสูตร --</option>
-                <?php foreach ($courses as $courseName => $rate): ?>
-                    <option
-                        value="<?= e($courseName) ?>"
-                        <?= ($values['course'] === $courseName) ? 'selected' : '' ?>
-                    >
-                        <?= e($courseName) ?> (<?= number_format($rate) ?> บาท/วัน)
-                    </option>
-                <?php endforeach; ?>
-            </select>
-            <?php if ($errors['course'] !== ''): ?>
-                <div class="error-text"><?= e($errors['course']) ?></div>
-            <?php endif; ?>
-        </div>
-
-        <div class="form-group">
-            <label for="days">จำนวนวันที่อบรม</label>
-            <input
-                type="number"
-                id="days"
-                name="days"
-                value="<?= e($values['days']) ?>"
-                placeholder="1 - 3"
-            >
-            <?php if ($errors['days'] !== ''): ?>
-                <div class="error-text"><?= e($errors['days']) ?></div>
-            <?php endif; ?>
-        </div>
-
-        <div class="btn-group">
-            <button type="button" class="btn-fill-test" onclick="fillTestData()">กรอกข้อมูลทดสอบ</button>
-            <button type="button" class="btn-fill-invalid" onclick="fillRandomInvalidData()">สุ่มข้อมูลผิด</button>
-            <button type="submit" class="btn-submit">ลงทะเบียน</button>
-        </div>
-    </form>
-
-    <?php if ($isValid): ?>
-        <div class="result-card">
-            <h2 class="result-title">ข้อมูลลงทะเบียนผ่านการตรวจสอบ</h2>
-            <table class="result-table">
-                <tr>
-                    <td>รหัสผู้สมัคร</td>
-                    <td><?= e($values['applicant_id']) ?></td>
-                </tr>
-                <tr>
-                    <td>ชื่อ-นามสกุล</td>
-                    <td><?= e($values['full_name']) ?></td>
-                </tr>
-                <tr>
-                    <td>อีเมล</td>
-                    <td><?= e($values['email']) ?></td>
-                </tr>
-                <tr>
-                    <td>หลักสูตร</td>
-                    <td><?= e($values['course']) ?> (<?= number_format($ratePerDay) ?> บาท/วัน)</td>
-                </tr>
-                <tr>
-                    <td>จำนวนวัน</td>
-                    <td><?= e((string)$daysInt) ?></td>
-                </tr>
-                <tr>
-                    <td>ค่าลงทะเบียนทั้งหมด</td>
-                    <td class="total-fee"><?= number_format($totalFee, 2) ?> บาท</td>
-                </tr>
-            </table>
-        </div>
-    <?php endif; ?>
+        <?php if ($isValid): ?>
+            <div class="right-column">
+                <div class="result-card">
+                    <h2 class="result-title">ข้อมูลลงทะเบียนผ่านการตรวจสอบ</h2>
+                    <table class="result-table">
+                        <tr>
+                            <td>รหัสผู้สมัคร</td>
+                            <td><?= e($values['applicant_id']) ?></td>
+                        </tr>
+                        <tr>
+                            <td>ชื่อ-นามสกุล</td>
+                            <td><?= e($values['full_name']) ?></td>
+                        </tr>
+                        <tr>
+                            <td>อีเมล</td>
+                            <td><?= e($values['email']) ?></td>
+                        </tr>
+                        <tr>
+                            <td>หลักสูตร</td>
+                            <td><?= e($values['course']) ?> (<?= number_format($ratePerDay) ?> บาท/วัน)</td>
+                        </tr>
+                        <tr>
+                            <td>จำนวนวัน</td>
+                            <td><?= e((string)$daysInt) ?></td>
+                        </tr>
+                        <tr>
+                            <td>ค่าลงทะเบียนทั้งหมด</td>
+                            <td class="total-fee"><?= number_format($totalFee, 2) ?> บาท</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>
 
-<div class="credit-wrapper">
-    <div class="credit-box">
-        <div>ผู้พัฒนา: เตวิช แสนโบราณ</div>
-        <div>รหัส: 68040233117</div>
+<!-- ป๊อบอัพตรวจสอบข้อมูลก่อนยืนยัน -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+        <h2 id="modalTitle" class="modal-title">ตรวจสอบข้อมูลก่อนยืนยันการลงทะเบียน</h2>
+        <p class="modal-desc">กรุณาตรวจสอบว่าข้อมูลที่กรอกถูกต้องครบถ้วนหรือไม่ ก่อนกดยืนยันการลงทะเบียน</p>
+        <table class="modal-table">
+            <tr>
+                <td>รหัสผู้สมัคร</td>
+                <td id="previewApplicantId">-</td>
+            </tr>
+            <tr>
+                <td>ชื่อ-นามสกุล</td>
+                <td id="previewFullName">-</td>
+            </tr>
+            <tr>
+                <td>อีเมล</td>
+                <td id="previewEmail">-</td>
+            </tr>
+            <tr>
+                <td>หลักสูตรอบรม</td>
+                <td id="previewCourse">-</td>
+            </tr>
+            <tr>
+                <td>จำนวนวัน</td>
+                <td id="previewDays">-</td>
+            </tr>
+            <tr>
+                <td>ค่าลงทะเบียนโดยประมาณ</td>
+                <td id="previewTotalFee" class="total-fee">-</td>
+            </tr>
+        </table>
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeConfirmModal()">กลับไปแก้ไข</button>
+            <button type="button" class="btn-confirm" onclick="submitRegistrationForm()">ยืนยันการลงทะเบียน</button>
+        </div>
     </div>
 </div>
 
@@ -488,6 +640,51 @@ function fillRandomInvalidData() {
 
     document.getElementById('days').value = finalDays;
 }
+
+function openConfirmModal() {
+    const applicantId = document.getElementById('applicant_id').value.trim();
+    const fullName = document.getElementById('full_name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const courseSelect = document.getElementById('course');
+    const courseValue = courseSelect.value;
+    const selectedOption = courseSelect.options[courseSelect.selectedIndex];
+    const rate = selectedOption && selectedOption.dataset.rate ? Number(selectedOption.dataset.rate) : 0;
+    const daysRaw = document.getElementById('days').value.trim();
+    const daysNum = Number(daysRaw);
+
+    document.getElementById('previewApplicantId').textContent = applicantId !== '' ? applicantId : '(ไม่ได้กรอก)';
+    document.getElementById('previewFullName').textContent = fullName !== '' ? fullName : '(ไม่ได้กรอก)';
+    document.getElementById('previewEmail').textContent = email !== '' ? email : '(ไม่ได้กรอก)';
+    document.getElementById('previewCourse').textContent = courseValue !== '' ? selectedOption.textContent.trim() : '(ไม่ได้เลือกหลักสูตร)';
+    document.getElementById('previewDays').textContent = daysRaw !== '' ? daysRaw : '(ไม่ได้กรอก)';
+
+    if (rate > 0 && Number.isInteger(daysNum) && daysNum >= 1 && daysNum <= 3) {
+        const total = rate * daysNum;
+        document.getElementById('previewTotalFee').textContent = total.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + ' บาท';
+    } else {
+        document.getElementById('previewTotalFee').textContent = 'ไม่สามารถคำนวณได้ (ข้อมูลไม่ครบหรือไม่อยู่ในเงื่อนไข)';
+    }
+
+    document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeConfirmModal() {
+    document.getElementById('confirmModal').classList.remove('show');
+}
+
+function submitRegistrationForm() {
+    closeConfirmModal();
+    document.getElementById('registrationForm').submit();
+}
+
+document.getElementById('confirmModal').addEventListener('click', function(event) {
+    if (event.target === this) {
+        closeConfirmModal();
+    }
+});
 </script>
 </body>
 </html>
