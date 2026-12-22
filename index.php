@@ -112,8 +112,9 @@ function e(string $str): string
         }
         body {
             font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f6f9;
-            color: #1f2937;
+            background: linear-gradient(180deg, #e0f2fe 0%, #eff6ff 100%);
+            min-height: 100vh;
+            color: #0f172a;
             margin: 0;
             padding: 24px;
         }
@@ -121,27 +122,28 @@ function e(string $str): string
             max-width: 640px;
             margin: 0 auto 12px auto;
             background: #ffffff;
-            border: 1px solid #e5e7eb;
+            border: 1px solid #bae6fd;
             border-radius: 8px;
             padding: 8px 14px;
             font-size: 0.8125rem;
-            color: #6b7280;
+            color: #0369a1;
             text-align: center;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.06);
         }
         .container {
             max-width: 640px;
             margin: 0 auto;
             background: #ffffff;
+            border: 1px solid #bae6fd;
             border-radius: 12px;
             padding: 28px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 8px 24px rgba(3, 105, 161, 0.08);
         }
         h1 {
             margin-top: 0;
             font-size: 1.5rem;
-            color: #111827;
-            border-bottom: 2px solid #e5e7eb;
+            color: #0c4a6e;
+            border-bottom: 2px solid #bae6fd;
             padding-bottom: 12px;
         }
         .form-group {
@@ -150,6 +152,7 @@ function e(string $str): string
         label {
             display: block;
             font-weight: 600;
+            color: #0369a1;
             margin-bottom: 6px;
         }
         input[type="text"],
@@ -158,14 +161,22 @@ function e(string $str): string
         select {
             width: 100%;
             padding: 10px 12px;
-            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            border: 1.5px solid #60a5fa;
             border-radius: 8px;
             font-size: 1rem;
+            color: #0f172a;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        input::placeholder {
+            color: #64748b;
         }
         input:focus,
         select:focus {
             outline: none;
-            border-color: #2563eb;
+            background-color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
         }
         .error-text {
             color: #dc2626;
@@ -186,9 +197,9 @@ function e(string $str): string
             gap: 10px;
         }
         .btn-fill-test {
-            background-color: #f3f4f6;
-            color: #374151;
-            border: 1px solid #cbd5e1;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
             padding: 12px 16px;
             font-size: 0.95rem;
             font-weight: 600;
@@ -197,10 +208,10 @@ function e(string $str): string
             white-space: nowrap;
         }
         .btn-fill-test:hover {
-            background-color: #e5e7eb;
+            background-color: #bae6fd;
         }
         .btn-submit {
-            background-color: #2563eb;
+            background-color: #0284c7;
             color: #ffffff;
             border: none;
             padding: 12px 24px;
@@ -211,17 +222,17 @@ function e(string $str): string
             width: 100%;
         }
         .btn-submit:hover {
-            background-color: #1d4ed8;
+            background-color: #0369a1;
         }
         .result-card {
             margin-top: 24px;
-            background-color: #eff6ff;
-            border: 1px solid #bfdbfe;
+            background-color: #f0f9ff;
+            border: 1px solid #7dd3fc;
             border-radius: 10px;
             padding: 20px;
         }
         .result-title {
-            color: #1e40af;
+            color: #0369a1;
             font-size: 1.15rem;
             font-weight: 700;
             margin-top: 0;
@@ -233,17 +244,17 @@ function e(string $str): string
         }
         .result-table td {
             padding: 8px 4px;
-            border-bottom: 1px solid #dbeafe;
+            border-bottom: 1px solid #bae6fd;
         }
         .result-table td:first-child {
             font-weight: 600;
-            color: #374151;
+            color: #0c4a6e;
             width: 40%;
         }
         .total-fee {
             font-size: 1.25rem;
             font-weight: 700;
-            color: #047857;
+            color: #0284c7;
         }
     </style>
 </head>
