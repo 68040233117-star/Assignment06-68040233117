@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($values['email'] === '') {
         $errors['email'] = 'กรุณากรอกอีเมล';
     } elseif (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
-        $errors['email'] = 'รูปแบบอีเมลไม่ถูกต้อง เช่น Mungdown@example.com';
+        $errors['email'] = 'รูปแบบอีเมลไม่ถูกต้อง';
     }
 
     // 4. ตรวจสอบหลักสูตร: Allowlist เท่านั้น
@@ -180,6 +180,24 @@ function e(string $str): string
             border-radius: 8px;
             margin-bottom: 18px;
             font-weight: 600;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-fill-test {
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid #cbd5e1;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-fill-test:hover {
+            background-color: #e5e7eb;
         }
         .btn-submit {
             background-color: #2563eb;
@@ -313,7 +331,10 @@ function e(string $str): string
             <?php endif; ?>
         </div>
 
-        <button type="submit" class="btn-submit">ลงทะเบียน</button>
+        <div class="btn-group">
+            <button type="button" class="btn-fill-test" onclick="fillTestData()">กรอกข้อมูลทดสอบ</button>
+            <button type="submit" class="btn-submit">ลงทะเบียน</button>
+        </div>
     </form>
 
     <?php if ($isValid): ?>
@@ -348,5 +369,15 @@ function e(string $str): string
         </div>
     <?php endif; ?>
 </div>
+
+<script>
+function fillTestData() {
+    document.getElementById('applicant_id').value = 'TR001';
+    document.getElementById('full_name').value = 'เตวิช แสนโบราณ';
+    document.getElementById('email').value = 'tevit@example.com';
+    document.getElementById('course').value = 'Web Development';
+    document.getElementById('days').value = '2';
+}
+</script>
 </body>
 </html>
